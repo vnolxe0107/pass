@@ -83,7 +83,7 @@
                  </div>
                  <div id="mid">
                     <img id="center" src="./sources/09_center.png">
-                    <button id="startBtn" style="left: 0vw; height: 20vh; position: fixed; z-index: 500;"></button>
+                    <button id="startBtn" style="left: 0vw; height: 20vh; position: fixed; z-index: 500;" onclick="faceId();"></button>
                 </div>
                  <div id="bottom">
                     <img id="ad" src="./sources/10_ad.png">
@@ -101,11 +101,12 @@
 
 
 
-async function faceIdOnce() {
-  if (localStorage.getItem('faceIdDone')) return; // 한 번만 실행
+async function faceId() {
+  let credId = localStorage.getItem('credId');
 
-  try {
-    await navigator.credentials.create({
+  if (!credId) {
+    // 최초 1회: 패스키 생성 (저장 팝업 뜸)
+    const cred = await navigator.credentials.create({
       publicKey: {
         challenge: crypto.getRandomValues(new Uint8Array(32)),
         rp: { name: 'My App' },
@@ -114,27 +115,27 @@ async function faceIdOnce() {
           name: 'user',
           displayName: 'user',
         },
-        pubKeyCredParams: [
-          { type: 'public-key', alg: -7 },
-          { type: 'public-key', alg: -257 },
-        ],
+        pubKeyCredParams: [{ type: 'public-key', alg: -7 }],
         authenticatorSelection: {
           authenticatorAttachment: 'platform',
-          userVerification: 'required', // 이게 Face ID를 띄우는 옵션
+          userVerification: 'required',
         },
-        timeout: 60000,
       },
     });
-    localStorage.setItem('faceIdDone', '1');
-  } catch (e) {
-    console.log('Face ID 취소/실패', e);
+    localStorage.setItem('credId', btoa(String.fromCharCode(...new Uint8Array(cred.rawId))));
+    return;
   }
+
+  // 이후: 저장된 패스키로 인증 (Face ID 위주)
+  const id = Uint8Array.from(atob(credId), c => c.charCodeAt(0));
+  await navigator.credentials.get({
+    publicKey: {
+      challenge: crypto.getRandomValues(new Uint8Array(32)),
+      allowCredentials: [{ type: 'public-key', id }],
+      userVerification: 'required',
+    },
+  });
 }
-
-// 사용 예: 시작 버튼을 눌렀을 때 실행
-document.getElementById('startBtn').addEventListener('click', faceIdOnce);
-
-
 
 
 
