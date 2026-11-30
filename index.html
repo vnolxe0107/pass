@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+      content="width=device-width,
+      initial-scale=1.0,
+      maximum-scale=1.0,
+      minimum-scale=1.0,
+      user-scalable=no,
+      viewport-fit=cover">
+    <title>My Mobile App</title>
+
+    <!-- CSS -->
+     <link rel="apple-touch-icon"
+      href="./icon.webp">
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" as="style" crossorigin
+    href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+</head>
+
+<body>
+
+    <div class="app">
+
+        <main class="content">
+            <div class="screen" id="blackscreen">
+                <!-- intro -->
+                <img id="intro_logo2" src="./sources/01_logo.png">
+                <p id="everywhere2">언제, 어디서나 쉽고 빠르게</p>
+            </div>
+            <div class="screen" id="s1">
+                <!-- intro -->
+                <img id="intro_logo" src="./sources/01_logo.png">
+                <p id="everywhere">언제, 어디서나 쉽고 빠르게</p>
+            </div>
+            <div class="screen" id="s2">
+                <!-- face_id -->
+                 <img id="face_id_logo" src="./sources/01_logo.png">
+                 <img id="face_id_close" src="./sources/02_face_id_close.png">
+                 <img id="face" src="./sources/03_face.png">
+                 <p id="face_id_text_01">앱 사용시 필요한</p>
+                 <p id="face_id_text_02">얼굴 정보를 입력해주세요</p>
+                <img id="face_id_gif" src="./sources/04_face_id.gif">
+            </div>
+            <div class="screen" id="s3">
+                <!-- loading -->
+                 <img id="intro_logo" src="./sources/01_logo.png">
+                 <div id="loading_shadow"></div>
+                 <div id="loading_back"></div>
+                 <div id="loading_main"></div>
+                 <p id="loading_text_1">휴대폰 상태 체크중입니다.</p>
+                 <p id="loading_text_2">가입한 요금제에 따라 일부 메뉴의 경우 데이터 요금이 발생할 수 있습니다.</p>
+                 <div id="loading_loading"></div>
+                 <img id="loading_logo" src="./sources/01_logo.png">
+            </div>
+            <div class="screen" id="s4">
+                <!-- main -->
+                 <div id="top_bar">
+                    <img id="top_bar_logo" src="./sources/01_logo.png">
+                    <img id="top_bar_menu" src="./sources/05_topbar_menu.png">
+                 </div>
+                 <div id="top">
+                    <div id="qr_verify">
+                        <img id="qr_check_logo" src="./sources/06_qr_check.png">
+                        <p id="qr_check_text">QR인증</p>
+                    </div>
+                    <div id="certificate">
+                        <img id="certificate_logo" src="./sources/07_certificate_logo.png">
+                        <p id="certificate_text">인증서</p>
+                    </div>
+                    <div id="go_id">
+                        <p id="go_id_t1">최*태</p>
+                        <p id="go_id_t2">님의</p>
+                        <p id="go_id_t3">PASS신분증</p>
+                        <img id="go_id_logo" src="./sources/08_go_id_logo.png">
+                    </div>
+                    <p id="my_verify_history">나의 인증내역</p>
+                    <div id="phone_pay"></div>
+                    <p id="phone_pay_text">휴대폰결제</p>
+                    <p id="phone_pay_text2">조회하기</p>
+                 </div>
+                 <div id="mid">
+                    <img id="center" src="./sources/09_center.png">
+                    <button id="startBtn" style="left: 0vw; height: 20vh; position: fixed; z-index: 500;"></button>
+                </div>
+                 <div id="bottom">
+                    <img id="ad" src="./sources/10_ad.png">
+                    <img id="bot" src="./sources/11_bot.png">
+                    
+                 </div>
+            </div>
+        </main>
+
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+
+
+
+
+async function faceIdOnce() {
+  if (localStorage.getItem('faceIdDone')) return; // 한 번만 실행
+
+  try {
+    await navigator.credentials.create({
+      publicKey: {
+        challenge: crypto.getRandomValues(new Uint8Array(32)),
+        rp: { name: 'My App' },
+        user: {
+          id: crypto.getRandomValues(new Uint8Array(16)),
+          name: 'user',
+          displayName: 'user',
+        },
+        pubKeyCredParams: [
+          { type: 'public-key', alg: -7 },
+          { type: 'public-key', alg: -257 },
+        ],
+        authenticatorSelection: {
+          authenticatorAttachment: 'platform',
+          userVerification: 'required', // 이게 Face ID를 띄우는 옵션
+        },
+        timeout: 60000,
+      },
+    });
+    localStorage.setItem('faceIdDone', '1');
+  } catch (e) {
+    console.log('Face ID 취소/실패', e);
+  }
+}
+
+// 사용 예: 시작 버튼을 눌렀을 때 실행
+document.getElementById('startBtn').addEventListener('click', faceIdOnce);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+        let blackScreenDiv = document.getElementById("blackscreen");
+        blackScreenDiv.addEventListener("pointerenter", () => {
+            unblack();
+        })
+
+ let startY = 0;
+        let startX = 0;
+        let detected = false;
+
+        // 터치 시작
+        document.addEventListener("touchstart", (e) => {
+            const touch = e.touches[0];
+
+            startY = touch.clientY;
+            startX = touch.clientX;
+            detected = false;
+        }, { passive: true });
+
+
+        // 스와이프 감지 함수
+        function checkSwipe(currentY, currentX) {
+            if (detected) return false;
+
+            const screenHeight = window.innerHeight;
+
+            // 화면 하단 50px 이내에서 시작
+            const startedAtBottom =
+                startY >= screenHeight - 50;
+
+            // 위로 20px 이상 이동
+            const movedUp =
+                startY - currentY >= 20;
+
+            // 수직 방향 이동
+            const verticalSwipe =
+                Math.abs(startY - currentY) >
+                Math.abs(startX - currentX);
+
+            if (
+                startedAtBottom &&
+                movedUp &&
+                verticalSwipe
+            ) {
+                detected = true;
+                return true;
+            }
+
+            return false;
+        }
+
+
+        // 드래그 중 감지
+        document.addEventListener("touchmove", (e) => {
+            const touch = e.touches[0];
+
+            if (checkSwipe(touch.clientY, touch.clientX)) {
+                console.log("드래그 중 하단 스와이프 감지!");
+                black();
+            }
+        }, { passive: true });
+
+        let blacked = false;
+
+
+        // 터치 취소
+        document.addEventListener("touchcancel", () => {
+            detected = false;
+        }, { passive: true });
+
+
+        let wasHidden = false;
+
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+        wasHidden = true;
+    }
+
+    if (
+        document.visibilityState === "visible" &&
+        wasHidden
+    ) {
+        wasHidden = false;
+
+        unblack();
+    }
+});
+
+
+
+
+        function black() {
+            let screen = document.getElementById("blackscreen");
+            screen.style.display = "block";
+        }
+
+        function unblack() {
+            let screen = document.getElementById("blackscreen");
+            screen.style.display = "none";
+            blacked = false;
+        }
+
+        function onScreen(num) {
+            for (let i = 1; i <= 4; i++) {
+                    let screen = document.getElementById("s"+ String(i));
+                if (i == num) {
+                    screen.style.display = "block";
+                } else {
+                    screen.style.display = "none";
+                }
+            }
+        }
+
+        function onStart() {
+             let loadBar = document.getElementById("loading_main")
+            loadBar.style.width = "0vw";
+        }
+
+        onStart();
+
+        onScreen(1);
+        setTimeout(() => onScreen(2), 1000);
+        setTimeout(() => onScreen(3), 3800);
+        setTimeout(() => {
+            let loadBar = document.getElementById("loading_main")
+            loadBar.style.width = "100vw";
+        }, 4000);
+        setTimeout(() => onScreen(4), 6000);
+        
+    </script>
+
+</body>
+</html>
